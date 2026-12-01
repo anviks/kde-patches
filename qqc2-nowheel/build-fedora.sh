@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds Fedora's kf6-qqc2-desktop-style with the nowheel change.
 # Run it again whenever Fedora updates that package.
+# (Other distros: see README.md.)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 pkg=kf6-qqc2-desktop-style

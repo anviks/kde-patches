@@ -8,7 +8,14 @@ sliders (like a volume slider in a toolbar) keep working with the wheel.
 Applies to QtWidgets apps only. QML/Qt Quick pages (much of System Settings) and
 Flatpak apps are unaffected.
 
-## Build and install (Fedora)
+## Install
+
+### NixOS
+
+Use the flake's NixOS module (`kde-nowheel.widgets.enable = true;`), see the
+[main README](../README.md#nixos). Then turn it on as described below.
+
+### Fedora
 
     sudo dnf install cmake gcc-c++ qt6-qtbase-devel
     cd breeze-nowheel
@@ -18,9 +25,20 @@ Flatpak apps are unaffected.
 
 The plugin lands in /usr/lib64/qt6/plugins/styles/libbreezenowheel.so.
 
+### Other distros
+
+Install CMake, a C++ compiler and the Qt 6 development files, then use the same
+commands as for Fedora. If the plugin doesn't end up in Qt's plugin directory,
+give the directory yourself, e.g.
+`cmake -B build -DSTYLE_PLUGIN_DIR=/usr/lib/qt6/plugins/styles`.
+
 ## Turn it on
 
 System Settings → Colors & Themes → Application Style → choose "BreezeNoWheel".
+
+On NixOS with [plasma-manager](https://github.com/nix-community/plasma-manager):
+
+    programs.plasma.workspace.widgetStyle = "BreezeNoWheel";
 
 Or from a terminal:
 
@@ -39,15 +57,20 @@ To set one for your whole Plasma session, put it in a script such as
 
     export NOWHEEL_ALLOW_FOCUSED=1
 
+On NixOS you can use `environment.sessionVariables.NOWHEEL_ALLOW_FOCUSED = "1";`
+instead.
+
 ## Uninstall
 
 Switch Application Style back to Breeze, then:
 
-    sudo rm /usr/lib64/qt6/plugins/styles/libbreezenowheel.so
+- NixOS: set `kde-nowheel.widgets.enable = false;` and rebuild.
+- Fedora: `sudo rm /usr/lib64/qt6/plugins/styles/libbreezenowheel.so`
 
 ## After Qt updates
 
-It normally keeps working, since it only uses Qt's public plugin API. If it ever
+On NixOS it's rebuilt automatically against the new Qt. On other distros it
+normally keeps working, since it only uses Qt's public plugin API. If it ever
 disappears from the style list after a big Qt upgrade, rebuild it:
 
     rm -rf build && cmake -B build && cmake --build build && sudo cmake --install build
