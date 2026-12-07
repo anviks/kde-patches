@@ -18,10 +18,11 @@
       nixosModules.default = ./nix/module.nix;
 
       overlays = {
-        # Adds pkgs.breeze-nowheel and pkgs.qqc2-desktop-style-nowheel.
-        # Doesn't change anything else.
+        # Adds pkgs.breeze-nowheel, pkgs.qqc2-nowheel-style and
+        # pkgs.qqc2-desktop-style-nowheel. Doesn't change anything else.
         default = final: prev: {
           breeze-nowheel = final.callPackage ./nix/breeze-nowheel.nix { };
+          qqc2-nowheel-style = final.callPackage ./nix/qqc2-nowheel-style.nix { };
           qqc2-desktop-style-nowheel = import ./nix/qqc2-desktop-style-nowheel.nix prev.kdePackages.qqc2-desktop-style;
         };
 
@@ -38,6 +39,7 @@
 
       packages = forAllSystems (pkgs: {
         breeze-nowheel = pkgs.callPackage ./nix/breeze-nowheel.nix { };
+        qqc2-nowheel-style = pkgs.callPackage ./nix/qqc2-nowheel-style.nix { };
         qqc2-desktop-style-nowheel = import ./nix/qqc2-desktop-style-nowheel.nix pkgs.kdePackages.qqc2-desktop-style;
       });
     };

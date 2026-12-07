@@ -40,7 +40,7 @@ inputs.kde-patches = {
 # in your nixosSystem modules
 inputs.kde-patches.nixosModules.default
 {
-  kde-nowheel.qml.enable = true;     # patched qqc2-desktop-style
+  kde-nowheel.qml.enable = true;     # patched QML controls (qqc2-desktop-style)
   kde-nowheel.widgets.enable = true; # installs the BreezeNoWheel style
 }
 ```
@@ -58,16 +58,24 @@ If KDE ever changes the code so the patch no longer fits, the build fails with a
 ### How the QML patch gets into the system
 
 Nixpkgs builds each KDE app against its own copy of qqc2-desktop-style, so installing a patched copy next to it does nothing.
-`kde-nowheel.qml.method` picks how to swap it in:
+`kde-nowheel.qml.method` picks how the patch reaches the apps:
 
-- `"replace"` (default): builds only qqc2-desktop-style, then swaps it into the finished system with `system.replaceDependencies`. Takes about a minute, nothing else is rebuilt. This needs import-from-derivation, which Nix allows by default.
-- `"overlay"`: replaces it in the `kdePackages` package set. Cleaner, but every KDE package that depends on it is rebuilt locally, which can take hours.
+- `"style"` (default): installs a small extra Qt Quick Controls style, `org.kde.desktop.nowheel`, and selects it by setting `QT_QUICK_CONTROLS_STYLE`.
+  The style holds only the patched controls (ComboBox, SpinBox, Slider) and falls back to the regular `org.kde.desktop` style for everything else.
+  KDE's platform theme only picks `org.kde.desktop` when no style is set, so KDE apps use this one instead.
+  It builds in seconds and nothing else is rebuilt or changed. You need to log out and back in once for the variable to take effect.
+- `"replace"`: builds only qqc2-desktop-style, then swaps it into the finished system with `system.replaceDependencies`.
+  **Not recommended.** The swap rewrites store paths as plain bytes, so it misses paths that programs keep as UTF-16 strings (Qt's `QStringLiteral`).
+  Those keep pointing at the old, unpatched packages. One example: Plasma's logout runs the old session saver, KWin rejects it, and apps stop being restored at login.
+- `"overlay"`: replaces it in the `kdePackages` package set. Correct, but every KDE package that depends on it is rebuilt locally, which can take hours.
+
+With `"style"`, `QT_QUICK_CONTROLS_STYLE` is set for the whole session. Qt apps that use Qt Quick Controls and aren't from KDE get the KDE style too, which the KDE platform theme already gives them in a Plasma session.
 
 ### Without the module
 
 The flake also provides:
-- `packages.<system>.breeze-nowheel` and `packages.<system>.qqc2-desktop-style-nowheel`
-- `overlays.default`: adds `pkgs.breeze-nowheel` and `pkgs.qqc2-desktop-style-nowheel` and changes nothing else
+- `packages.<system>.breeze-nowheel`, `packages.<system>.qqc2-nowheel-style` and `packages.<system>.qqc2-desktop-style-nowheel`
+- `overlays.default`: adds `pkgs.breeze-nowheel`, `pkgs.qqc2-nowheel-style` and `pkgs.qqc2-desktop-style-nowheel` and changes nothing else
 - `overlays.qqc2-scope`: replaces `kdePackages.qqc2-desktop-style` (same as `method = "overlay"`)
 
 Flatpak apps bring their own Qt and KDE libraries, so neither fix reaches them, on any distro.
