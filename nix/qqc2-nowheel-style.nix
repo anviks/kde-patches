@@ -55,4 +55,14 @@ runCommand "qqc2-nowheel-style-${qqc2.version}"
         "$f" > "$out_dir/$c.qml"
       echo "$c 1.0 $c.qml" >> "$out_dir/qmldir"
     done
+
+    # Kirigami picks its platform plugin (which feeds the color scheme, units
+    # etc. to QML apps) by looking for a file in kf6/kirigami/platform whose
+    # name contains the style name. "org.kde.desktop.so" doesn't contain
+    # "org.kde.desktop.nowheel", so without this Kirigami falls back to its
+    # built-in light colors and ignores the user's color scheme.
+    platform_dir=$out/lib/qt-6/plugins/kf6/kirigami/platform
+    mkdir -p "$platform_dir"
+    ln -s ${qqc2}/lib/qt-6/plugins/kf6/kirigami/platform/org.kde.desktop.so \
+      "$platform_dir/org.kde.desktop.nowheel.so"
   ''
